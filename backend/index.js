@@ -378,6 +378,12 @@ app.use((err, req, res, next) => {
   res.status(err.status || 500).json({ error: err.status ? err.message : 'Server error' });
 });
 import { fileURLToPath } from 'node:url';
-app.use(express.static(fileURLToPath(new URL('../frontend/dist', import.meta.url))));
+const distPath = fileURLToPath(new URL('../frontend/dist', import.meta.url));
+app.use(express.static(distPath));
+
+app.get('/', (req, res) => {
+  res.send('Seatwise API is running!');
+});
+
 await mongoose.connect(MONGO_URI);
-app.listen(PORT, () => console.log(`API on ${PORT}`));
+app.listen(PORT, '0.0.0.0', () => console.log(`API on ${PORT}`));
