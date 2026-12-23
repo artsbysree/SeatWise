@@ -157,8 +157,10 @@ const eligible = async (exam) => {
 app.get('/api/exams', staff, async (req, res) => res.json(await full(Exam.find().sort('date start'))));
 app.post('/api/exams', staff, async (req, res) => {
   const time = z.string().regex(/^\d\d:\d\d$/);
-  const data = z.object({ title: text, date: z.string().date(), start: time, end: time,
-    subjects: z.array(text).min(1), halls: z.array(text).min(1) })
+  const data = z.object({
+    title: text, date: z.string().date(), start: time, end: time,
+    subjects: z.array(text).min(1), halls: z.array(text).min(1)
+  })
     .refine((d) => d.start < d.end, 'End time must be after start time').parse(req.body);
   const groups = (list) => list.map((s) => `${s.dept}-${s.semester}`);
   const mine = groups(await Subject.find({ _id: { $in: data.subjects } }));
@@ -217,8 +219,10 @@ const seatsFor = async (roll) => {
   const exams = await full(Exam.find({ status: 'published', 'seats.student': student._id }).sort('date start'));
   return exams.map((e) => {
     const s = e.seats.find((x) => String(x.student._id) === String(student._id));
-    return { roll, name: student.name, title: e.title, date: e.date, start: e.start, end: e.end,
-      building: s.hall.building, floor: s.hall.floor, hall: s.hall.name, seat: `R${s.row + 1}-C${s.col + 1}` };
+    return {
+      roll, name: student.name, title: e.title, date: e.date, start: e.start, end: e.end,
+      building: s.hall.building, floor: s.hall.floor, hall: s.hall.name, seat: `R${s.row + 1}-C${s.col + 1}`
+    };
   });
 };
 app.get('/api/me/profile', auth('student'), async (req, res) => {
@@ -373,5 +377,7 @@ app.use((err, req, res, next) => {
   if (!err.status) console.error(err);
   res.status(err.status || 500).json({ error: err.status ? err.message : 'Server error' });
 });
+import { fileURLToPath } from 'node:url';
+app.use(express.static(fileURLToPath(new URL('../frontend/dist', import.meta.url))));
 await mongoose.connect(MONGO_URI);
 app.listen(PORT, () => console.log(`API on ${PORT}`));
